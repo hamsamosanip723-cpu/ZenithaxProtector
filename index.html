@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ZENITRIX PROTECTION</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#090611;
+    color:white;
+}
+
+.header{
+    background:linear-gradient(90deg,#6a00ff,#a020f0);
+    padding:25px;
+    text-align:center;
+    font-size:32px;
+    font-weight:bold;
+    box-shadow:0 0 20px #6a00ff;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    margin:auto;
+    margin-top:25px;
+}
+
+.card{
+    background:#151020;
+    border:1px solid #6a00ff;
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:20px;
+    box-shadow:0 0 15px rgba(106,0,255,.3);
+}
+
+input[type=text]{
+    width:100%;
+    padding:14px;
+    border:none;
+    outline:none;
+    border-radius:12px;
+    background:#221733;
+    color:white;
+    margin-bottom:15px;
+    box-sizing:border-box;
+}
+
+input[type=file]{
+    width:100%;
+    margin-bottom:15px;
+    color:white;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#6a00ff;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#8a2cff;
+}
+
+.file{
+    background:#1d1630;
+    padding:15px;
+    border-radius:15px;
+    margin-top:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.statusOn{
+    color:#00ff88;
+    font-weight:bold;
+}
+
+.statusOff{
+    color:#ff4444;
+    font-weight:bold;
+}
+
+.deleteBtn{
+    background:#ff4444;
+    width:auto;
+    padding:8px 15px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+ZENITRIX PROTECTION
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>Upload File</h2>
+
+<input id="name" type="text" placeholder="Build Name">
+
+<input id="fileInput" type="file" accept=".apk,.zip,.lua">
+
+<button onclick="addFile()">UPLOAD</button>
+</div>
+
+<div class="card">
+<h2>Uploaded Files</h2>
+<div id="fileList"></div>
+</div>
+
+</div>
+
+<script>
+
+let files = JSON.parse(localStorage.getItem("zenitrix_files") || "[]");
+
+function saveFiles(){
+    localStorage.setItem(
+        "zenitrix_files",
+        JSON.stringify(files)
+    );
+}
+
+function addFile(){
+
+    const name =
+        document.getElementById("name").value;
+
+    const fileInput =
+        document.getElementById("fileInput");
+
+    if(name === ""){
+        alert("Enter a build name.");
+        return;
+    }
+
+    if(fileInput.files.length === 0){
+        alert("Select a file.");
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    files.push({
+        name:name,
+        filename:file.name,
+        enabled:true
+    });
+
+    saveFiles();
+    render();
+
+    document.getElementById("name").value="";
+    fileInput.value="";
+}
+
+function toggleFile(index){
+    files[index].enabled =
+        !files[index].enabled;
+
+    saveFiles();
+    render();
+}
+
+function deleteFile(index){
+    files.splice(index,1);
+    saveFiles();
+    render();
+}
+
+function render(){
+
+    let html="";
+
+    if(files.length===0){
+        html="<center>No files uploaded.</center>";
+    }
+
+    files.forEach((f,i)=>{
+
+        html += `
+        <div class="file">
+
+            <div>
+                <div><b>${f.name}</b></div>
+                <div>${f.filename}</div>
+                <div class="${
+                    f.enabled
+                    ? 'statusOn'
+                    : 'statusOff'
+                }">
+                    ${
+                    f.enabled
+                    ? 'ON'
+                    : 'OFF'
+                    }
+                </div>
+            </div>
+
+            <div>
+                <label>
+                    <input
+                    type="checkbox"
+                    ${f.enabled ? "checked" : ""}
+                    onchange="toggleFile(${i})">
+                    Enable
+                </label>
+
+                <br>
+
+                <button
+                class="deleteBtn"
+                onclick="deleteFile(${i})">
+                Delete
+                </button>
+            </div>
+
+        </div>
+        `;
+    });
+
+    document.getElementById("fileList")
+        .innerHTML = html;
+}
+
+render();
+
+</script>
+
+</body>
+</html>
